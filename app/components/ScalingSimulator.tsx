@@ -8,73 +8,98 @@ import { useSimulationStore } from '../store/useSimulationStore'
 export function ScalingSimulator() {
   const { isRunning, metricsHistory } = useSimulationStore()
 
-  const latest = metricsHistory[metricsHistory.length - 1]
+  const latest    = metricsHistory[metricsHistory.length - 1]
   const errorRate = latest?.errorRate ?? 0
   const isInCrisis = errorRate > 20
 
   return (
-    <div className="min-h-screen bg-[#0a0f1e] text-slate-100 font-sans">
-      {/* Header */}
-      <header className="border-b border-slate-800 px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-slate-100 tracking-tight">
-            Scaling Simulator
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Experiment with horizontal & vertical scaling in real time
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {isRunning && (
-            <div className="flex items-center gap-2 text-xs text-emerald-400 font-mono">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              RUNNING
+    <div className="min-h-screen text-slate-100 font-sans flex flex-col">
+
+      {/* ── Header ──────────────────────────────────────────── */}
+      <header className="shrink-0 border-b border-[#1a2a42] bg-[#070b15]/80 backdrop-blur-sm sticky top-0 z-20">
+        <div className="max-w-screen-2xl mx-auto px-6 py-3.5 flex items-center gap-4">
+          {/* Logo mark */}
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-blue-400">
+                <rect x="1" y="8" width="3" height="7" rx="1" fill="currentColor" />
+                <rect x="6" y="4" width="3" height="11" rx="1" fill="currentColor" />
+                <rect x="11" y="1" width="3" height="14" rx="1" fill="currentColor" />
+              </svg>
             </div>
-          )}
-          {isInCrisis && (
-            <div className="flex items-center gap-2 text-xs text-red-400 font-mono animate-pulse">
-              <span className="w-2 h-2 rounded-full bg-red-400" />
-              SYSTEM CRISIS
+            <div>
+              <h1 className="text-sm font-bold text-slate-100 leading-none">
+                Scaling Simulator
+              </h1>
+              <p className="text-[10px] text-slate-600 mt-0.5 leading-none">
+                Horizontal · Vertical · Bottlenecks
+              </p>
             </div>
-          )}
-          <a
-            href="https://github.com"
-            className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
-            aria-label="Source"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
-            </svg>
-          </a>
+          </div>
+
+          {/* Status pills */}
+          <div className="ml-auto flex items-center gap-2">
+            {isRunning && (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-700/50 text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                RUNNING
+              </span>
+            )}
+            {!isRunning && metricsHistory.length === 0 && (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700/50 text-slate-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+                IDLE
+              </span>
+            )}
+            {!isRunning && metricsHistory.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-950/50 border border-amber-700/50 text-amber-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                PAUSED
+              </span>
+            )}
+            {isInCrisis && (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-red-950/60 border border-red-600/60 text-red-400 animate-pulse">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                CRISIS
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Crisis overlay banner */}
+      {/* ── Crisis banner ───────────────────────────────────── */}
       {isInCrisis && (
-        <div className="bg-red-900/60 border-b border-red-700/60 px-6 py-2 text-sm text-red-200 font-medium">
-          🚨 System is failing — error rate at {errorRate}%. Add more servers or reduce traffic to recover.
+        <div className="shrink-0 bg-red-950/50 border-b border-red-700/40 px-6 py-2.5 flex items-center gap-3">
+          <span className="text-lg">🚨</span>
+          <p className="text-sm text-red-300 font-medium">
+            System crisis — error rate at <span className="font-bold text-red-200">{errorRate}%</span>.
+            Add servers, reduce traffic, or increase DB capacity to recover.
+          </p>
         </div>
       )}
 
-      {/* Main layout */}
-      <main className="flex flex-col lg:flex-row gap-4 p-4 max-w-screen-2xl mx-auto">
-        {/* Left: controls */}
-        <aside className="w-full lg:w-80 xl:w-96 shrink-0">
+      {/* ── Main content ────────────────────────────────────── */}
+      <main className="flex-1 flex flex-col lg:flex-row gap-4 p-4 max-w-screen-2xl mx-auto w-full">
+
+        {/* Left sidebar */}
+        <aside className="w-full lg:w-80 xl:w-88 shrink-0 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
           <ControlsPanel />
         </aside>
 
-        {/* Right: diagram + metrics */}
+        {/* Right panel */}
         <div className="flex-1 flex flex-col gap-4 min-w-0">
           <SystemDiagram />
           <MetricsDashboard />
         </div>
       </main>
 
-      {/* Footer tip */}
-      <footer className="px-6 py-3 border-t border-slate-800 text-xs text-slate-600 flex items-center gap-4">
-        <span>💡 Try "Black Friday" preset to see a hidden database bottleneck in action.</span>
-        <span className="text-slate-700">|</span>
-        <span>Simulation ticks every 500ms.</span>
+      {/* ── Footer ──────────────────────────────────────────── */}
+      <footer className="shrink-0 border-t border-[#1a2a42] px-6 py-3">
+        <div className="max-w-screen-2xl mx-auto flex items-center gap-6 text-[10px] text-slate-700">
+          <span>💡 Try <strong className="text-slate-600">Black Friday</strong> to see a DB bottleneck that server scaling can't fix.</span>
+          <span className="hidden sm:block">·</span>
+          <span className="hidden sm:block">Simulation ticks every 500ms · Last 60 ticks shown</span>
+        </div>
       </footer>
     </div>
   )
