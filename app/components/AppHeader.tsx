@@ -1,0 +1,128 @@
+'use client'
+
+import { useSimulationStore } from '../store/useSimulationStore'
+
+const CONCEPTS = [
+  { label: 'Horizontal Scaling', desc: 'Add/remove app servers under a load balancer' },
+  { label: 'Vertical Scaling', desc: 'Upgrade server CPU & memory tiers' },
+  { label: 'DB Bottlenecks', desc: 'Watch queries pile up when the DB can\'t keep up' },
+  { label: 'Live Metrics', desc: 'Latency, throughput & error rate updated every 500ms' },
+]
+
+export function AppHeader() {
+  const { isRunning, metricsHistory } = useSimulationStore()
+
+  const latest    = metricsHistory[metricsHistory.length - 1]
+  const errorRate = latest?.errorRate ?? 0
+  const isInCrisis = errorRate > 20
+
+  return (
+    <>
+      <header className="shrink-0 border-b border-[#1a2a42] bg-[#070b15] relative overflow-hidden">
+        {/* Subtle grid background */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              'linear-gradient(#3b82f6 1px, transparent 1px), linear-gradient(90deg, #3b82f6 1px, transparent 1px)',
+            backgroundSize: '40px 40px',
+          }}
+        />
+
+        {/* Glow smear */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full bg-blue-600/10 blur-3xl"
+        />
+
+        <div className="relative max-w-screen-2xl mx-auto px-6 pt-8 pb-6">
+
+          {/* Top row: logo + status */}
+          <div className="flex items-start justify-between gap-4 mb-5">
+            <div className="flex items-center gap-3">
+              {/* Icon mark */}
+              <div className="w-10 h-10 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center shrink-0">
+                <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-blue-400">
+                  <rect x="1" y="8" width="3" height="7" rx="1" fill="currentColor" />
+                  <rect x="6" y="4" width="3" height="11" rx="1" fill="currentColor" />
+                  <rect x="11" y="1" width="3" height="14" rx="1" fill="currentColor" />
+                </svg>
+              </div>
+              <div>
+                <div className="text-[10px] font-mono text-blue-500/70 tracking-[0.2em] uppercase mb-0.5">
+                  Interactive Tool
+                </div>
+                <h1 className="text-xl font-bold text-slate-100 leading-none tracking-tight">
+                  Scaling Simulator
+                </h1>
+              </div>
+            </div>
+
+            {/* Status pills */}
+            <div className="flex items-center gap-2 pt-1">
+              {isRunning && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-700/50 text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  RUNNING
+                </span>
+              )}
+              {!isRunning && metricsHistory.length === 0 && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700/50 text-slate-500">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+                  IDLE
+                </span>
+              )}
+              {!isRunning && metricsHistory.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-950/50 border border-amber-700/50 text-amber-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  PAUSED
+                </span>
+              )}
+              {isInCrisis && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-red-950/60 border border-red-600/60 text-red-400 animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                  CRISIS
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Description */}
+          <p className="text-sm text-slate-400 leading-relaxed max-w-2xl mb-6">
+            A real-time sandbox for understanding how distributed systems respond to traffic.
+            Spin up and tear down app servers, resize your database, inject traffic spikes, and
+            watch latency, throughput, and error rates react — all without touching production.
+          </p>
+
+          {/* Concept chips */}
+          <div className="flex flex-wrap gap-2">
+            {CONCEPTS.map(({ label, desc }) => (
+              <div
+                key={label}
+                className="group flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0d1a2e] border border-[#1a2a42] hover:border-blue-700/50 transition-colors"
+              >
+                <span className="w-1 h-1 rounded-full bg-blue-500/60 group-hover:bg-blue-400 transition-colors shrink-0" />
+                <span className="text-[11px] font-semibold text-slate-300 whitespace-nowrap">{label}</span>
+                <span className="hidden sm:block text-[10px] text-slate-600 group-hover:text-slate-500 transition-colors border-l border-slate-700/50 pl-2 whitespace-nowrap">
+                  {desc}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {/* Crisis banner */}
+      {isInCrisis && (
+        <div className="shrink-0 bg-red-950/50 border-b border-red-700/40 px-6 py-2.5 flex items-center gap-3">
+          <span className="text-lg">🚨</span>
+          <p className="text-sm text-red-300 font-medium">
+            System crisis — error rate at <span className="font-bold text-red-200">{errorRate}%</span>.
+            Add servers, reduce traffic, or increase DB capacity to recover.
+          </p>
+        </div>
+      )}
+    </>
+  )
+}
