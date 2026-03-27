@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useSimulationStore } from '../store/useSimulationStore'
 
 const CONCEPTS = [
@@ -10,6 +12,7 @@ const CONCEPTS = [
 ]
 
 export function AppHeader() {
+  const pathname = usePathname()
   const { isRunning, metricsHistory } = useSimulationStore()
 
   const latest    = metricsHistory[metricsHistory.length - 1]
@@ -36,7 +39,41 @@ export function AppHeader() {
           className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full bg-blue-600/10 blur-3xl"
         />
 
-        <div className="relative max-w-screen-2xl mx-auto px-6 pt-8 pb-6">
+        <div className="relative max-w-screen-2xl mx-auto px-6 pt-5 pb-6">
+
+          {/* Navigation tabs */}
+          <div className="flex items-center gap-1 mb-5 border-b border-[#1a2a42] pb-4">
+            <Link
+              href="/"
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${
+                pathname === '/'
+                  ? 'bg-blue-600/20 text-blue-300 border border-blue-600/40'
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/50'
+              }`}
+            >
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="8" width="3" height="7" rx="1" fill="currentColor" />
+                <rect x="6" y="4" width="3" height="11" rx="1" fill="currentColor" />
+                <rect x="11" y="1" width="3" height="14" rx="1" fill="currentColor" />
+              </svg>
+              Scaling Simulator
+            </Link>
+            <Link
+              href="/queues"
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${
+                pathname === '/queues'
+                  ? 'bg-violet-600/20 text-violet-300 border border-violet-600/40'
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/50'
+              }`}
+            >
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="2" width="14" height="3" rx="1.5" fill="currentColor" />
+                <rect x="1" y="6.5" width="14" height="3" rx="1.5" fill="currentColor" />
+                <rect x="1" y="11" width="14" height="3" rx="1.5" fill="currentColor" />
+              </svg>
+              Queue Simulator
+            </Link>
+          </div>
 
           {/* Top row: logo + status */}
           <div className="flex items-start justify-between gap-4 mb-5">

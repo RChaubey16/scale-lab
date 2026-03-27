@@ -1,0 +1,251 @@
+MESSAGE QUEUES & ASYNCHRONOUS PROCESSING
+========================================
+
+WHAT IS A MESSAGE QUEUE?
+-------------------------
+A message queue is a buffer that sits between the part of a system that
+generates work (producers) and the part that does the work (consumers).
+
+Instead of a producer waiting for a consumer to finish before moving on,
+it drops a message into the queue and immediately continues. The consumer
+picks up that message whenever it is ready.
+
+Think of it like dropping a letter in a mailbox. You don't stand at the
+mailbox waiting for the recipient to read it — you post it and walk away.
+The postal system handles delivery at its own pace.
+
+
+WHY DO QUEUES EXIST?
+--------------------
+Systems rarely receive work at a perfectly constant rate. Traffic spikes.
+Consumers slow down. Hardware fails. Without a buffer between producers
+and consumers, any mismatch causes one of two outcomes:
+
+  1. Requests pile up on workers directly, causing latency to climb.
+  2. Requests are dropped because nothing can absorb the overflow.
+
+A queue absorbs the spike. Producers keep posting work. Consumers drain
+the queue at their own pace. The system stays responsive even when supply
+and demand are temporarily out of balance.
+
+Key insight: queues do not make processing faster. They make systems
+more resilient by decoupling when work arrives from when work happens.
+
+
+SYNCHRONOUS vs ASYNCHRONOUS PROCESSING
+---------------------------------------
+SYNCHRONOUS (no queue)
+  User → API → Worker → Response
+
+  The API holds the connection open and waits for a worker to finish.
+  If all workers are busy, the request waits. Latency is directly tied
+  to how loaded the system is. Under a spike, every user feels the
+  slowdown immediately. Under heavy overload, requests start failing.
+
+ASYNCHRONOUS (queue enabled)
+  User → API → Queue   (API responds instantly: "queued")
+               Queue → Worker → Done
+
+  The API acknowledges the request in milliseconds — it just enqueues
+  the job. Workers drain the queue in the background. The user gets a
+  fast response regardless of system load. Processing may be delayed,
+  but the system does not collapse under a burst.
+
+
+CORE CONCEPTS
+-------------
+Producers
+  The source of work. In the simulator these are users sending requests
+  at a configurable rate (req/s). In real systems: web servers, IoT
+  devices, event streams, scheduled jobs.
+
+Queue
+  The buffer. It holds pending messages until a worker picks them up.
+  Has a finite capacity — when full, new messages must be dropped or
+  the producer must slow down (backpressure).
+
+Consumers / Workers
+  The processing units. Each worker picks one job at a time, processes
+  it, and signals completion. Multiple workers drain the queue faster.
+
+Throughput
+  The number of jobs completed per second. Bounded by worker count and
+  worker speed. Cannot exceed this ceiling regardless of traffic.
+
+Latency
+  In synchronous mode: time a request waits before a worker is free.
+  In asynchronous mode: the API response time (near-instant). The actual
+  job processing time is not felt by the original caller.
+
+Backpressure
+  What happens when consumers fall behind producers. The queue grows.
+  If the queue reaches capacity, messages are dropped. Backpressure
+  signals that the system needs more consumers or less traffic.
+
+Worker Utilization
+  Percentage of workers actively processing a job. 100% means all
+  workers are busy — the queue will grow if traffic stays above capacity.
+
+
+QUEUE OVERFLOW & DROPPED MESSAGES
+----------------------------------
+Every queue has a maximum size. When it is full:
+
+  - New messages cannot enter.
+  - The producer must either drop them, reject them, or wait.
+
+In the simulator, full-queue messages are counted as "dropped."
+This is a deliberate design choice — it is better to shed load cleanly
+than to pretend the system can handle more than it can.
+
+Mitigation strategies:
+  - Increase queue capacity (buys time, does not fix root cause)
+  - Add more workers (drain queue faster)
+  - Reduce incoming traffic (rate limiting, throttling)
+  - Scale horizontally (more instances)
+
+
+FAILURES AND RETRIES
+--------------------
+Workers do not always succeed. A job may fail due to a bug, a timeout,
+a downstream dependency, or resource exhaustion.
+
+Without retries:
+  Failed jobs are lost. Work is silently dropped.
+
+With retries:
+  Failed jobs re-enter the queue for another attempt. This is generally
+  correct behavior but introduces a feedback loop: if failures are caused
+  by overload, retries make the queue longer, which increases overload,
+  which causes more failures. This is called a retry storm.
+
+Real-world mitigations include exponential backoff, dead-letter queues
+(a separate queue for messages that have failed too many times), and
+circuit breakers.
+
+
+HOW THE SIMULATOR WORKS
+-----------------------
+The simulation runs in 500ms ticks. Each tick:
+
+  1. Generate requests
+     New requests arrive based on the configured traffic rate, with
+     slight randomness to simulate realistic variance.
+
+  2. Route requests
+     ASYNC mode: the API enqueues each request immediately. If the queue
+     is full, the request is dropped and counted.
+     SYNC mode: requests go into a small implicit buffer in front of
+     workers. Overflow is dropped.
+
+  3. Advance worker progress
+     Each worker's current job advances by (workerSpeed × 50)% per tick.
+     A workerSpeed of 1 takes 2 ticks (1 second) per job.
+     A workerSpeed of 2 completes a job in 1 tick.
+     Higher speeds can complete multiple jobs per tick.
+
+  4. Handle job completion
+     When a worker finishes, it checks the failure probability. On
+     failure, the job is either discarded or re-queued (if retries are
+     on). On success, the job is counted as processed.
+
+  5. Assign new jobs
+     Idle workers pull the next job from the queue.
+
+  6. Compute metrics
+     Queue length, throughput, worker utilization, dropped requests,
+     and latency are all derived from the state after each tick.
+
+Latency model:
+  Sync latency  = 120ms base + 18ms × queued requests
+  Async latency = 8ms base (API just enqueues)
+
+  This model makes the core lesson visible on the comparison chart:
+  sync latency grows with load; async latency stays flat.
+
+
+CONTROLS
+--------
+Processing Mode    Toggle between synchronous and asynchronous.
+
+Incoming Traffic   Requests generated per second (1–50).
+
+Workers            Number of concurrent consumers (1–8).
+                   Use +/- buttons. Changes take effect immediately.
+
+Worker Speed       Jobs completed per second per worker (1–5x).
+                   Multiply workers × speed to get total throughput.
+
+Queue Capacity     Maximum messages the queue holds (async only, 10–200).
+                   Reduce this to observe overflow and drops.
+
+Failure Chance     Probability a job fails on completion (0–50%).
+
+Retry Failed Jobs  Re-queue failed jobs (async mode only).
+                   Enable alongside high failure chance to watch
+                   a retry storm develop.
+
+
+PRESET SCENARIOS
+----------------
+Balanced Load      Workers keeping pace. Queue stays near zero.
+                   Good starting point to understand normal operation.
+
+Traffic Spike      Traffic far exceeds worker capacity. The queue
+                   absorbs the burst. Observe queue growing, then
+                   draining once traffic normalises.
+
+Slow Workers       Workers process slower than traffic arrives. Queue
+                   climbs steadily. Demonstrates that queues delay
+                   failure — they do not eliminate capacity limits.
+
+Queue Overflow     Very small queue. Watch drops occur as soon as the
+                   queue fills. Shows why queue sizing matters.
+
+Fragile System     High failure rate with retries enabled. Watch the
+                   retry feedback loop push the queue higher over time.
+
+Sync Collapse      Synchronous mode under load. No buffer exists.
+                   Watch latency climb as workers back up. Compare
+                   the latency chart to async mode at the same load.
+
+
+THE KEY CHART: SYNC vs ASYNC LATENCY
+--------------------------------------
+The comparison chart plots two lines simultaneously, regardless of which
+mode is active:
+
+  Amber line  — Sync latency: what the system would experience if
+                requests waited directly for workers. Grows with load.
+
+  Violet line — Async latency: the API response time with a queue.
+                Stays flat near 8ms regardless of traffic.
+
+When traffic exceeds worker capacity:
+  - Amber spikes upward.
+  - Violet barely moves.
+
+This is the core lesson of message queues made visible.
+
+
+REAL-WORLD EXAMPLES
+-------------------
+Email delivery       Your mail client hands off to an SMTP server
+                     immediately. Delivery happens asynchronously.
+
+Order processing     An e-commerce checkout responds instantly.
+                     Inventory updates, payment confirmation, and
+                     shipping labels are processed in the background.
+
+Video transcoding    Upload completes in seconds. Encoding to multiple
+                     formats happens in a worker queue over minutes.
+
+Notification systems Push notifications are enqueued and fanned out to
+                     millions of devices without blocking the triggering
+                     request.
+
+Log ingestion        Applications write logs to a queue at high speed.
+                     Indexing and storage happen independently.
+
+Common queue systems: RabbitMQ, Apache Kafka, AWS SQS, Google Pub/Sub,
+Redis Streams, NATS.

@@ -73,6 +73,23 @@ body {
 }
 .animate-db-pulse { animation: db-pulse 1.6s ease-in-out infinite; }
 
+/* ── Violet glow for queue pressure ───────────────────────── */
+@keyframes glow-violet {
+  0%, 100% { box-shadow: 0 0 4px rgba(139, 92, 246, 0.15); }
+  50%       { box-shadow: 0 0 14px rgba(139, 92, 246, 0.4), 0 0 28px rgba(139, 92, 246, 0.1); }
+}
+.glow-violet { animation: glow-violet 1.8s ease-in-out infinite; }
+
+/* ── Worker busy pulse ──────────────────────────────────────── */
+@keyframes worker-busy {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.65; }
+}
+.worker-busy-pulse { animation: worker-busy 0.9s ease-in-out infinite; }
+
+/* ── Queue fill bar ─────────────────────────────────────────── */
+.queue-fill-bar { transition: width 0.45s ease, background-color 0.6s ease; }
+
 /* ── Scrollbar ─────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: #070b15; }
