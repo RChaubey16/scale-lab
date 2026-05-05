@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Scaling Simulator",
+  title: "ScaleLab",
   description: "Interactive simulation app for understanding horizontal & vertical scaling, bottlenecks, and system tradeoffs.",
 };
 

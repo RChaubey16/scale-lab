@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ScaleLab
+
+An interactive simulator for understanding how real systems behave under load. Instead of reading about scaling, you experiment with it.
+
+## What It Simulates
+
+```
+Users → Load Balancer → Servers → Database
+```
+
+Adjust traffic, server count, vertical scale, and database capacity — then watch latency, error rate, throughput, and cost respond in real time.
+
+## Key Concepts Covered
+
+- **Horizontal vs. vertical scaling** — add servers or increase server power
+- **Load balancing** — see why extra servers are useless without traffic distribution
+- **Database bottlenecks** — discover why scaling servers sometimes changes nothing
+- **Queue dynamics** — understand why latency outlasts a traffic spike
+- **Cost tradeoffs** — find the cheapest config that handles a given load
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The simulation ticks every **500ms**. Charts show the last **30 seconds** of history.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+- [Next.js](https://nextjs.org) 16
+- [Zustand](https://zustand-demo.pmnd.rs) — simulation state
+- [Recharts](https://recharts.org) — live metric charts
+- [Tailwind CSS](https://tailwindcss.com) v4
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+├── lib/simulationEngine.ts     # Pure simulation logic
+├── store/useSimulationStore.ts # Zustand store + tick loop
+├── components/
+│   ├── ScalingSimulator.tsx    # Main layout
+│   ├── ControlsPanel.tsx       # Sliders, toggles, presets
+│   ├── SystemDiagram.tsx       # Visual flow diagram
+│   ├── ServerNode.tsx          # Individual server box
+│   └── MetricsDashboard.tsx    # Stat cards + charts
+└── page.tsx
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [`simulation.md`](./simulation.md) for a full breakdown of the simulation model and guided learning scenarios.
